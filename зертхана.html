@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Физика: Виртуалды Зертхана</title>
+    <style>
+        :root {
+            --accent: #3b82f6;
+            --success: #22c55e;
+            --bg: #f1f5f9;
+            --dark: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .lab-container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--bg);
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+        }
+
+        .equipment-list {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .experiment-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .visual-panel {
+            background: var(--dark);
+            height: 300px;
+            border-radius: 15px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Серіппе визуализациясы */
+        .spring {
+            width: 30px;
+            height: 100px;
+            border: 4px solid #94a3b8;
+            border-top: none;
+            border-bottom: none;
+            background: repeating-linear-gradient(0deg, #64748b, #64748b 10px, transparent 10px, transparent 20px);
+            margin-top: 0;
+            transition: height 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .weight {
+            width: 50px;
+            height: 50px;
+            background: #ef4444;
+            position: absolute;
+            bottom: -50px;
+            left: -10px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+
+        th { background: var(--accent); color: white; }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+        }
+
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .btn:hover { background: #2563eb; }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .experiment-area { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="click-sound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <audio id="success-sound" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+
+    <div class="lab-container">
+        <header>
+            <h1>Зертханалық жұмыс №4</h1>
+            <p><b>Тақырыбы:</b> Серпімділік күшін зерттеу. Гук заңы.</p>
+        </header>
+
+        <div class="equipment-list">
+            <strong>Құрал-жабдықтар:</strong> Штатив, серіппе, жүктер жиынтығы (әрқайсысы 100г), сызғыш.
+        </div>
+
+        <div class="experiment-area">
+            <div class="visual-panel">
+                <div id="spring" class="spring">
+                    <div id="weight" class="weight" style="display: none;">100г</div>
+                </div>
+            </div>
+
+            <div>
+                <h3>Тәжірибе жасау:</h3>
+                <p>Жүкті таңдаңыз:</p>
+                <select id="weight-select" onchange="updateExperiment()" style="padding: 10px; width: 100%; border-radius: 8px;">
+                    <option value="0">Жүксіз (0 Н)</option>
+                    <option value="1">1 жүк (1 Н)</option>
+                    <option value="2">2 жүк (2 Н)</option>
+                    <option value="3">3 жүк (3 Н)</option>
+                </select>
+
+                <div style="margin-top: 20px; background: #f8fafc; padding: 15px; border-radius: 8px;">
+                    <p>📏 <b>Сызғыш көрсеткіші (Δl):</b> <span id="measurement" style="color: blue; font-weight: bold;">0</span> см</p>
+                    <p>🧪 <b>Күш (F):</b> <span id="force-val">0</span> Н</p>
+                </div>
+            </div>
+        </div>
+
+        <h3>Деректер кестесі:</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Күш F, (Н)</th>
+                    <th>Ұзарту Δl, (м)</th>
+                    <th>Қатаңдық k, (Н/м)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td>1</td>
+                    <td><input type="number" id="l1" step="0.01" placeholder="0.02"></td>
+                    <td><input type="number" id="k1" placeholder="?"></td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td>2</td>
+                    <td><input type="number" id="l2" step="0.01"></td>
+                    <td><input type="number" id="k2"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button class="btn" onclick="checkLab()">Жұмысты тексеру</button>
+        <div id="result" class="feedback"></div>
+    </div>
+
+    <script>
+        function updateExperiment() {
+            document.getElementById('click-sound').play();
+            const val = document.getElementById('weight-select').value;
+            const spring = document.getElementById('spring');
+            const weight = document.getElementById('weight');
+            const measurement = document.getElementById('measurement');
+            const forceVal = document.getElementById('force-val');
+
+            if (val == 0) {
+                spring.style.height = "100px";
+                weight.style.display = "none";
+                measurement.innerText = "0";
+                forceVal.innerText = "0";
+            } else {
+                weight.style.display = "flex";
+                weight.innerText = (val * 100) + "г";
+                // Адаптивті ұзарту (әр Ньютонға 2см немесе 0.02м)
+                const newHeight = 100 + (val * 40); 
+                spring.style.height = newHeight + "px";
+                measurement.innerText = val * 2; // Δl см
+                forceVal.innerText = val;
+            }
+        }
+
+        function checkLab() {
+            const l1 = document.getElementById('l1').value;
+            const k1 = document.getElementById('k1').value;
+            const result = document.getElementById('result');
+
+            // Тексеру логикасы: F=1, Δl=0.02 болса, k=50 болуы керек
+            if (l1 == 0.02 && k1 == 50) {
+                document.getElementById('success-sound').play();
+                result.style.display = "block";
+                result.style.background = "#dcfce7";
+                result.style.color = "#166534";
+                result.innerHTML = "✅ <b>Керемет!</b> Есептеулер дұрыс. Гук заңы орындалды: F = k * Δl";
+            } else {
+                result.style.display = "block";
+                result.style.background = "#fef2f2";
+                result.style.color = "#991b1b";
+                result.innerHTML = "❌ <b>Қате бар.</b> Δl-ді метрмен жазуды ұмытпаңыз (2 см = 0.02 м) және k = F / Δl формуласын қолданыңыз.";
+            }
+        }
+    </script>
+</body>
+</html>
